@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz Natal! 🎄</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1a2639 0%, #0b101b 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    /* 1. Стартовый экран с секретным словом */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: #070b14;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 360px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .intro-question {
+      color: #ffd700;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    #secret-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 215, 100, 0.45);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 25px;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      width: 240px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #secret-input:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 15px rgba(255, 215, 100, 0.3);
+    }
+
+    .intro-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 215, 100, 0.4);
+      color: #ffd700;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 215, 100, 0.15);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .intro-btn:hover {
+      transform: scale(1.05);
+      background: rgba(255, 215, 100, 0.15);
+    }
+
+    #secret-error {
+      color: #ff6b6b;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    /* 2. Снег */
+    .snowflake {
+      position: fixed;
+      top: -20px;
+      color: #fff;
+      font-size: 1em;
+      pointer-events: none;
+      z-index: 5;
+      animation: fall linear forwards;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    /* 3. Свечение и сцена с ёлкой */
+    .glow {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 480px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(255, 215, 100, 0.22) 0%, rgba(255, 160, 50, 0) 70%);
+      border-radius: 50%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+    }
+
+    .glow.visible {
+      opacity: 1;
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+      50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    }
+
+    .scene {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 88vh;
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      transition: opacity 1.6s ease, transform 1.6s ease;
+      pointer-events: none;
+    }
+
+    .scene.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .tree-wrapper {
+      position: relative;
+      height: 78vh;
+      display: inline-flex;
+      justify-content: center;
+      align-items: flex-end;
+      cursor: pointer;
+    }
+
+    #tree {
+      height: 100%;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
+      pointer-events: none;
+    }
+
+    #tree-speech {
+      position: absolute;
+      top: 22%;
+      left: 72%;
+      width: 250px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 215, 100, 0.55);
+      color: #f8fafc;
+      padding: 12px 15px;
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+      z-index: 35;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    #tree-speech.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    #tree-speech-lang {
+      display: block;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #ffd700;
+      margin-bottom: 4px;
+    }
+
+    #star-hitbox {
+      position: absolute;
+      top: 1%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 25;
+    }
+
+    #star-hitbox:hover {
+      background: radial-gradient(circle, rgba(255, 230, 100, 0.4) 0%, transparent 70%);
+    }
+
+    .light {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #ffd700;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ffd700, 0 0 16px #ffaa00;
+      animation: twinkle 2s infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+    /* 4. Подарок */
+    #gift-container {
+      position: fixed;
+      bottom: 5%;
+      left: 61%;
+      transform: translateX(-50%);
+      z-index: 30;
+      cursor: grab;
+      opacity: 0;
+      pointer-events: none;
+      transition: top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #gift-container.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #gift-container:active { cursor: grabbing; }
+
+    #gift {
+      width: 155px;
+      height: auto;
+      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.7));
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    #gift-container.ready:hover #gift,
+    #gift-container.physgun-active #gift {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 12px #00e5ff) drop-shadow(0 0 28px rgba(0, 195, 255, 0.85));
+    }
+
+    .drop-in {
+      animation: dropGift 0.85s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes dropGift {
+      0% { transform: translate(-50%, -100vh) rotate(-15deg); }
+      70% { transform: translate(-50%, 15px) rotate(5deg); }
+      85% { transform: translate(-50%, -8px) rotate(-2deg); }
+      100% { transform: translate(-50%, 0) rotate(0deg); }
+    }
+
+    .shake { animation: shakeBox 0.35s ease-in-out; }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.1); }
+      40% { transform: rotate(12deg) scale(1.1); }
+      60% { transform: rotate(-8deg) scale(1.05); }
+      80% { transform: rotate(8deg) scale(1.05); }
+    }
+
+    #speech-bubble {
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      color: #1a1a1a;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #speech-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-5px);
+    }
+
+    #paper-alien {
+      position: fixed;
+      bottom: 5%;
+      left: -350px;
+      width: 210px;
+      z-index: 15;
+      cursor: pointer;
+      user-select: none;
+      transition: left 2.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s ease-in, opacity 0.5s ease;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
+      transform-origin: bottom center;
+    }
+
+    #paper-alien.creeping {
+      left: 14%;
+      animation: cardboardSway 3.5s ease-in-out infinite 2.5s;
+    }
+
+    @keyframes cardboardSway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+
+    #paper-alien.knocked-over {
+      animation: none !important;
+      transform: perspective(500px) rotateX(85deg) rotateZ(15deg) translateY(30px) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none;
+    }
+
+    .top-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ui-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .ui-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    #modal.open {
+      display: flex;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .gallery-container {
+      position: relative;
+      max-width: 90vw;
+      max-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-slide {
+      max-width: 85vw;
+      max-height: 75vh;
+      border-radius: 12px;
+      object-fit: contain;
+      display: none;
+    }
+
+    .gallery-slide.active {
+      display: block;
+      animation: popSlide 0.3s ease;
+    }
+
+    #slide-note { filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5)); }
+    #slide-art { box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8); }
+
+    @keyframes popSlide {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      font-size: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      z-index: 110;
+    }
+
+    .nav-arrow:hover { background: rgba(255, 255, 255, 0.35); }
+    #prev-btn { left: 25px; }
+    #next-btn { right: 25px; }
+
+    .modal-controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .modal-btn {
+      background: #ffd700;
+      color: #111;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .modal-btn:hover { background: #ffea70; transform: scale(1.05); }
+    .modal-btn.secondary { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .modal-btn.secondary:hover { background: rgba(255, 255, 255, 0.35); }
+
+    #secrets-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #secrets-modal.open { display: flex; }
+
+    .secrets-card {
+      background: #162033;
+      border: 1px solid rgba(255, 215, 100, 0.4);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      line-height: 1.6;
+      font-size: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .secrets-card h3 { color: #ffd700; margin-bottom: 12px; font-size: 18px; }
+    .secrets-card ul { padding-left: 18px; margin-bottom: 16px; }
+    .secrets-card li { margin-bottom: 6px; }
+
+    .code-tag {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: monospace;
+      color: #ffd700;
+    }
+
+    #gmod-error {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: Impact, sans-serif;
+      font-size: 84px;
+      color: #ff1e1e;
+      text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 200;
+      display: none;
+      animation: spinError 2s linear infinite;
+    }
+
+    @keyframes spinError {
+      from { transform: translate(-50%, -50%) rotateY(0deg); }
+      to { transform: translate(-50%, -50%) rotateY(360deg); }
+    }
+
+    #ariral-peek {
+      position: fixed;
+      left: -80px;
+      bottom: 30%;
+      font-size: 54px;
+      z-index: 45;
+      transition: left 0.4s ease;
+      pointer-events: none;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.92);
+      border-left: 4px solid #ffd700;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 180;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div id="intro-screen">
+    <div class="intro-card">
+      <p class="intro-question"> Your word</p>
+      <input type="text" id="secret-input" placeholder="..." autocomplete="off">
+      <button class="intro-btn" id="enter-btn">✨ Enter ✨</button>
+      <div id="secret-error"></div>
+    </div>
+  </div>
+
+  <div class="top-bar" id="top-bar">
+    <button class="ui-btn" id="music-btn">🎵 Music: Off</button>
+    <button class="ui-btn" id="secrets-btn">? Secrets</button>
+  </div>
+
+  <div class="glow" id="glow"></div>
+
+  <div class="scene" id="scene">
+    <div class="tree-wrapper" id="tree-wrapper" title="Click the tree for a fun fact!">
+      <img id="tree" src="tree.png" alt="Christmas Tree">
+      <div id="star-hitbox" title="Make a wish "></div>
+      <div id="tree-speech">
+        <span id="tree-speech-lang">EN • TREE FACT</span>
+        <span id="tree-speech-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <img id="paper-alien" src="alien.png" alt="Paper Alien" title="Who is there?">
+
+  <div id="gift-container">
+    <div id="speech-bubble">Ouch!</div>
+    <img id="gift" src="gift.png" alt="Gift Box">
+  </div>
+
+  <div id="modal">
+    <button class="nav-arrow" id="prev-btn">&#10094;</button>
+    <div class="gallery-container">
+      <img id="slide-art" class="gallery-slide active" src="art.png" alt="Gift Artwork">
+      <img id="slide-note" class="gallery-slide" src="note.png" alt="Holiday Note">
+    </div>
+    <button class="nav-arrow" id="next-btn">&#10095;</button>
+
+    <div class="modal-controls">
+      <a id="download-btn" class="modal-btn" href="art.png" download="gift_art.png">⬇ Download Art</a>
+      <button id="close-modal-btn" class="modal-btn secondary">Close</button>
+    </div>
+  </div>
+
+  <div id="secrets-modal">
+    <div class="secrets-card">
+      <h3> Secrets & Easter Eggs</h3>
+      <ul>
+        <li><b>Catch the gift</b> - it dodges your cursor after landing, then needs 4 clicks to untie the ribbon</li>
+        <li><b>Physgun</b> is like grab and drag the glowing blue gift box anywhere across the screen</li>
+        <li><b>Talking Tree </b> shares facts and also you can click the star on top to make a wish!</li>
+        <li><b>Spawn extra snow</b> by clicking anywhere on the empty background</li>
+        <li><b>Damn paper alien</b> quietly sneaks in so click it to knock it over!!!!!!!!!!!!!</li>
+        <li><b>There are also a keyboard codes</b>, like, try to typing <span class="code-tag">alien</span>, <span class="code-tag">ariral</span>, <span class="code-tag">shrimp</span>, <span class="code-tag">kerfur</span>, or <span class="code-tag">gmod</span>.</li>
+      </ul>
+      <button class="modal-btn" id="close-secrets-btn" style="width: 100%;">Got it!</button>
+    </div>
+  </div>
+
+  <div id="gmod-error">ERROR</div>
+  <div id="ariral-peek">👽</div>
+  <div id="toast"></div>
+  <script>
+    // --- 1. AUDIO ENGINE ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSqueak() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function playCardboardThud() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(110, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.6, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    function playSpaceSignal() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(880, ctx.currentTime + 0.15);
+        osc.frequency.linearRampToValueAtTime(440, ctx.currentTime + 0.3);
+        osc.frequency.linearRampToValueAtTime(1050, ctx.currentTime + 0.45);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function playErrorBuzz() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(135, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(95, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.38);
+      } catch (e) {}
+    }
+
+    function playMeow() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(480, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.15);
+        osc.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.38);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    // --- 2. SNOW ---
+    let snowStarted = false;
+    function createSnowflake(x = null, y = null) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = ['❄', '❅', '❆', '•'][Math.floor(Math.random() * 4)];
+      flake.style.left = (x !== null ? x + 'px' : Math.random() * 100 + 'vw');
+      if (y !== null) flake.style.top = y + 'px';
+      flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
+      flake.style.opacity = Math.random() * 0.7 + 0.3;
+      const duration = Math.random() * 5 + 4;
+      flake.style.animationDuration = duration + 's';
+      document.body.appendChild(flake);
+      setTimeout(() => flake.remove(), duration * 1000);
+    }
+
+    document.body.addEventListener('click', (e) => {
+      if (!snowStarted) return;
+      if (e.target === document.body || e.target.classList.contains('scene')) {
+        for (let i = 0; i < 6; i++) {
+          createSnowflake(e.clientX + (Math.random() * 40 - 20), e.clientY + (Math.random() * 40 - 20));
+        }
+      }
+    });
+
+    // --- 3. GOLDEN TREE LIGHTS ---
+    const treeWrapper = document.getElementById('tree-wrapper');
+    const lightCoords = [
+      { top: '20%', left: '50%' }, { top: '28%', left: '46%' }, { top: '30%', left: '54%' },
+      { top: '39%', left: '43%' }, { top: '41%', left: '51%' }, { top: '44%', left: '57%' },
+      { top: '52%', left: '40%' }, { top: '54%', left: '49%' }, { top: '57%', left: '59%' },
+      { top: '66%', left: '37%' }, { top: '68%', left: '48%' }, { top: '69%', left: '61%' },
+      { top: '77%', left: '35%' }, { top: '79%', left: '51%' }, { top: '78%', left: '64%' }
+    ];
+    lightCoords.forEach((pos, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'light';
+      dot.style.top = pos.top;
+      dot.style.left = pos.left;
+      dot.style.animationDelay = (idx * 0.25) + 's';
+      treeWrapper.appendChild(dot);
+    });
+
+    // --- 4. SECRET WORD ("lugar") & SEQUENTIAL INTRO ---
+    const introScreen = document.getElementById('intro-screen');
+    const secretInput = document.getElementById('secret-input');
+    const enterBtn = document.getElementById('enter-btn');
+    const secretError = document.getElementById('secret-error');
+    const sceneEl = document.getElementById('scene');
+    const glowEl = document.getElementById('glow');
+    const topBarEl = document.getElementById('top-bar');
+    const giftContainer = document.getElementById('gift-container');
+    const speechBubble = document.getElementById('speech-bubble');
+
+    let isDodging = false;
+    let canOpen = false;
+
+    function showBubble(text, duration = 1300) {
+      speechBubble.textContent = text;
+      speechBubble.classList.add('show');
+      setTimeout(() => speechBubble.classList.remove('show'), duration);
+    }
+
+    function startHolidayCard() {
+      const answer = secretInput.value.trim().toLowerCase();
+      if (answer !== 'lugar') {
+        secretError.textContent = '❌ Wrong word! Try again.';
+        secretInput.classList.remove('shake');
+        void secretInput.offsetWidth;
+        secretInput.classList.add('shake');
+        return;
+      }
+
+      secretError.textContent = '';
+      getAudioCtx();
+      introScreen.classList.add('hidden');
+
+      snowStarted = true;
+      for (let i = 0; i < 18; i++) {
+        setTimeout(() => createSnowflake(), i * 90);
+      }
+      setInterval(() => createSnowflake(), 350);
+
+      setTimeout(() => {
+        sceneEl.classList.add('visible');
+        glowEl.classList.add('visible');
+        topBarEl.classList.add('visible');
+      }, 1500);
+
+      setTimeout(() => {
+        giftContainer.classList.add('visible', 'drop-in');
+        setTimeout(() => {
+          playSqueak();
+          showBubble('Ouch!', 1600);
+        }, 580);
+      }, 3200);
+
+      setTimeout(() => {
+        giftContainer.classList.remove('drop-in');
+        isDodging = true;
+      }, 4400);
+
+      setTimeout(() => {
+        isDodging = false;
+        canOpen = true;
+        giftContainer.classList.add('ready');
+        showBubble('Okay, open me!', 1500);
+      }, 8400);
+
+      setTimeout(() => {
+        treeSpeak();
+        setInterval(treeSpeak, 15000);
+      }, 6500);
+    }
+
+    enterBtn.addEventListener('click', startHolidayCard);
+    secretInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startHolidayCard();
+    });
+    // --- 5. MUSIC BOX (WARM & RELIABLE) ---
+    let musicPlaying = false;
+    let musicInterval = null;
+
+    // Тёплая мелодия музыкальной шкатулки (Jingle Bells + We Wish You a Merry Christmas)
+    const musicNotes = [
+      { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.65 },
+      { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.65 },
+      { freq: 329.63, dur: 0.35 }, { freq: 392.00, dur: 0.35 }, { freq: 261.63, dur: 0.45 }, { freq: 293.66, dur: 0.35 },
+      { freq: 329.63, dur: 0.95 },
+      { freq: 349.23, dur: 0.35 }, { freq: 349.23, dur: 0.35 }, { freq: 349.23, dur: 0.45 }, { freq: 349.23, dur: 0.35 },
+      { freq: 349.23, dur: 0.35 }, { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.35 }, { freq: 329.63, dur: 0.35 },
+      { freq: 329.63, dur: 0.35 }, { freq: 293.66, dur: 0.35 }, { freq: 293.66, dur: 0.35 }, { freq: 329.63, dur: 0.35 },
+      { freq: 293.66, dur: 0.65 }, { freq: 392.00, dur: 0.65 }
+    ];
+    let noteIdx = 0;
+
+    function playBoxNote(freq, duration) {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        // Лёгкий колокольчиковый обертон на октаву выше
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.02, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.12, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.3);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.35);
+        overtone.stop(now + duration + 0.35);
+      } catch (e) {}
+    }
+
+    const musicBtn = document.getElementById('music-btn');
+    if (musicBtn) {
+      musicBtn.addEventListener('click', function () {
+        getAudioCtx();
+        musicPlaying = !musicPlaying;
+        this.textContent = musicPlaying ? '🎵 Music: On' : '🎵 Music: Off';
+
+        if (musicPlaying) {
+          noteIdx = 0;
+          const step = () => {
+            if (!musicPlaying) return;
+            const note = musicNotes[noteIdx];
+            playBoxNote(note.freq, note.dur);
+            noteIdx = (noteIdx + 1) % musicNotes.length;
+            musicInterval = setTimeout(step, note.dur * 1000 + 80);
+          };
+          step();
+        } else {
+          clearTimeout(musicInterval);
+        }
+      });
+    }
+
+    // --- 6. GIFT BOX INTERACTIONS (DODGE, PHYSGUN & 4 CLICKS) ---
+    const giftImg = document.getElementById('gift');
+    const dodgePhrases = ["Can't catch me!", "That tickles!", "Not ready yet!", "Almost!", "Whoops!"];
+    let clickCount = 0;
+    let isDragging = false;
+    let dragMoved = false;
+    let offsetX = 0, offsetY = 0;
+
+    giftContainer.addEventListener('mouseenter', () => {
+      if (!isDodging || isDragging) return;
+      playSqueak();
+      const randX = Math.random() * (window.innerWidth - 220) + 110;
+      const randY = Math.random() * (window.innerHeight - 220) + 110;
+      giftContainer.style.left = randX + 'px';
+      giftContainer.style.top = randY + 'px';
+      giftContainer.style.bottom = 'auto';
+      showBubble(dodgePhrases[Math.floor(Math.random() * dodgePhrases.length)], 900);
+    });
+
+    giftContainer.addEventListener('mousedown', (e) => {
+      if (!canOpen) return;
+      isDragging = true;
+      dragMoved = false;
+      giftContainer.classList.add('physgun-active');
+      const rect = giftContainer.getBoundingClientRect();
+      offsetX = e.clientX - rect.left - rect.width / 2;
+      offsetY = e.clientY - rect.top - rect.height / 2;
+      giftContainer.style.transition = 'none';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      dragMoved = true;
+      giftContainer.style.left = (e.clientX - offsetX) + 'px';
+      giftContainer.style.top = (e.clientY - offsetY) + 'px';
+      giftContainer.style.bottom = 'auto';
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        giftContainer.classList.remove('physgun-active');
+        giftContainer.style.transition = 'top 0.35s ease, left 0.35s ease';
+      }
+    });
+
+    giftContainer.addEventListener('click', () => {
+      if (!canOpen || dragMoved) return;
+      clickCount++;
+      playSqueak();
+      giftImg.classList.remove('shake');
+      void giftImg.offsetWidth;
+      giftImg.classList.add('shake');
+
+      if (clickCount < 4) {
+        const leftClicks = 4 - clickCount;
+        showBubble(`Ribbon is tight... ${leftClicks} more!`, 900);
+      } else {
+        clickCount = 0;
+        openModal();
+      }
+    });
+
+    // --- 7. CARDBOARD ALIEN (VotV) ---
+    const paperAlien = document.getElementById('paper-alien');
+    let alienSpawned = false;
+
+    function summonNightGuest(immediate = false) {
+      if (!paperAlien) return;
+      alienSpawned = true;
+      paperAlien.classList.remove('knocked-over');
+      setTimeout(() => {
+        paperAlien.classList.add('creeping');
+      }, immediate ? 100 : 2000);
+    }
+
+    paperAlien.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playCardboardThud();
+      paperAlien.classList.remove('creeping');
+      paperAlien.classList.add('knocked-over');
+      showToast('Cardboard cutout knocked over!');
+    });
+
+    // --- 8. GALLERY (ARTWORK + NOTE) ---
+    const modal = document.getElementById('modal');
+    const slideArt = document.getElementById('slide-art');
+    const slideNote = document.getElementById('slide-note');
+    const downloadBtn = document.getElementById('download-btn');
+    let currentSlide = 0;
+
+    function updateSlide() {
+      if (currentSlide === 0) {
+        slideArt.classList.add('active');
+        slideNote.classList.remove('active');
+        downloadBtn.href = 'art.png';
+        downloadBtn.download = 'gift_art.png';
+        downloadBtn.textContent = '⬇ Download Art';
+      } else {
+        slideNote.classList.add('active');
+        slideArt.classList.remove('active');
+        downloadBtn.href = 'note.png';
+        downloadBtn.download = 'holiday_note.png';
+        downloadBtn.textContent = '⬇ Download Note';
+      }
+    }
+
+    function openModal() {
+      currentSlide = 0;
+      updateSlide();
+      modal.classList.add('open');
+      if (!alienSpawned) summonNightGuest(false);
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      currentSlide = (currentSlide + 1) % 2;
+      updateSlide();
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      currentSlide = (currentSlide + 1) % 2;
+      updateSlide();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    // --- 9. TREE STAR & TOAST NOTIFICATIONS ---
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    document.getElementById('star-hitbox').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playSpaceSignal();
+      showToast('✨ Wish made! [Faint signal detected from deep space...]');
+    });
+
+    // --- 10. TALKING TREE (EVERY 15 SECONDS + ON CLICK) ---
+    const treeFacts = [
+      { lang: 'EN • TREE FACT', text: 'Evergreen trees were used to celebrate winter festivals thousands of years before Christmas.' },
+      { lang: 'PT • CURIOSIDADE', text: 'As árvores de Natal levam cerca de 7 a 10 anos para crescer até a altura ideal de decoração.' },
+      { lang: 'RU • ФАКТ О ЁЛКЕ', text: 'Первые ёлочные шары делали из стекла в Германии в XVI веке, когда не хватило яблок для украшения.' },
+      { lang: 'DE • WISSENSWERTES', text: 'Der Brauch des geschmückten Weihnachtsbaums stammt ursprünglich aus Deutschland.' },
+      { lang: 'JA • 豆知識', text: 'もみの木は冬でも葉が枯れないため、古くから「永遠の命」の象徴とされてきました。' },
+      { lang: 'VOTV • SIGNAL', text: 'Strange cardboard aliens wearing festive Santa hats are occasionally spotted in the Swiss forests.' },
+      { lang: 'GMOD • PROP', text: 'Warning: spawning too many watermelons under the tree may cause server lag.' }
+    ];
+
+    let factIdx = 0;
+    const treeSpeech = document.getElementById('tree-speech');
+    const treeSpeechLang = document.getElementById('tree-speech-lang');
+    const treeSpeechText = document.getElementById('tree-speech-text');
+    let speechHideTimer = null;
+
+    function treeSpeak() {
+      const f = treeFacts[factIdx];
+      treeSpeechLang.textContent = f.lang;
+      treeSpeechText.textContent = f.text;
+      treeSpeech.classList.add('show');
+      factIdx = (factIdx + 1) % treeFacts.length;
+
+      clearTimeout(speechHideTimer);
+      speechHideTimer = setTimeout(() => {
+        treeSpeech.classList.remove('show');
+      }, 6500);
+    }
+
+    treeWrapper.addEventListener('click', () => {
+      treeSpeak();
+    });
+
+    // --- 11. KEYBOARD EASTER EGGS (WITH SOUNDS) ---
+    let keyBuffer = '';
+    const gmodError = document.getElementById('gmod-error');
+    const ariralPeek = document.getElementById('ariral-peek');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key.length === 1) {
+        keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-15);
+      }
+
+      if (keyBuffer.endsWith('gmod') || keyBuffer.endsWith('error')) {
+        playErrorBuzz();
+        gmodError.style.display = 'block';
+        setTimeout(() => { gmodError.style.display = 'none'; }, 2500);
+        keyBuffer = '';
+      } else if (keyBuffer.endsWith('alien') || keyBuffer.endsWith('cutout')) {
+        playCardboardThud();
+        summonNightGuest(true);
+        showToast('A cardboard alien emerged from the shadows.............');
+        keyBuffer = '';
+      } else if (keyBuffer.endsWith('ariral')) {
+        playSpaceSignal();
+        ariralPeek.style.left = '10px';
+        showToast('Something invisible is watching the tree...');
+        setTimeout(() => { ariralPeek.style.left = '-80px'; }, 2500);
+        keyBuffer = '';
+      } else if (keyBuffer.endsWith('shrimp')) {
+        playSqueak();
+        showToast('A pack of shrimp was left under the tree! But where...');
+        keyBuffer = '';
+      } else if (keyBuffer.endsWith('kerfur')) {
+        playMeow();
+        showToast('Meow!');
+        keyBuffer = '';
+      }
+    });
+
+    // --- 12. SECRETS MODAL ---
+    const secretsModal = document.getElementById('secrets-modal');
+    document.getElementById('secrets-btn').addEventListener('click', () => secretsModal.classList.add('open'));
+    document.getElementById('close-secrets-btn').addEventListener('click', () => secretsModal.classList.remove('open'));
+  </script>
+</body>
+</html>
